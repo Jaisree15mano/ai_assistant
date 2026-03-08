@@ -1,0 +1,5 @@
+name,email,password,role
+Alice,asdf@gmail.com,10201,teacher
+Bob,qwerty@gmail.com,10201,teacher
+Charlie,asdf1@gmail.com,10101,teacher
+David,asdfg@gmail.com,100100,student
