@@ -11,18 +11,39 @@ def student_dashboard():
         "Menu",
         ["Profile","Performance","Schedule","Give Feedback"]
     )
-
     students = pd.read_csv("data/students.csv")
 
-    student = students[
-        students["reg_no"] == st.session_state.student_reg
-    ]
+    student = students[students["reg_no"].astype(str).str.strip().str.lower() == str(st.session_state.student_reg).strip().lower()]
+    if student.empty:
+        st.error("Student record not found")
+        st.stop()
 
+    marks = int(student["marks"].values[0])
+    attendance = int(student["attendance"].values[0])
+
+    
     # ---------------- PROFILE ----------------
 
     if menu == "Profile":
 
-        st.write(student)
+        name = student["name"].values[0]
+        reg = student["reg_no"].values[0]
+        dept = student["department"].values[0]
+        marks = student["marks"].values[0]
+        attendance = student["attendance"].values[0]
+
+        st.markdown(f"""
+        <div style="background-color:#E3F2FD;padding:20px;border-radius:15px;">
+            <h2 style="color:#0D47A1;">🎓 Student Profile</h2>
+            <p><b>Name:</b> {name}</p>
+            <p><b>Register No:</b> {reg}</p>
+            <p><b>Department:</b> {dept}</p>
+            <p><b>Marks:</b> {marks}</p>
+            <p><b>Attendance:</b> {attendance}%</p>
+        </div>
+        """, unsafe_allow_html=True)
+    
+
 
     # ---------------- PERFORMANCE ----------------
 
@@ -52,7 +73,9 @@ def student_dashboard():
 
     elif menu == "Give Feedback":
 
-        teacher = st.text_input("Teacher Name")
+        teachers = pd.read_csv("data/teachers.csv")
+        teacher_list = teachers["name"].tolist()
+        teacher = st.selectbox("Select Teacher", teacher_list)
         subject = st.text_input("Subject")
         feedback = st.text_area("Feedback")
 

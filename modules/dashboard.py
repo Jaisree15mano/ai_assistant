@@ -33,8 +33,20 @@ def dashboard():
 
         st.subheader("Teacher Profile")
 
-        st.write("Name:", st.session_state.teacher_name)
-        st.write("Email:", st.session_state.teacher_email)
+        teacher_df = pd.read_csv("data/teachers.csv")
+
+        teacher = teacher_df[teacher_df["email"] == st.session_state.teacher_email]
+
+        if not teacher.empty:
+
+            teacher = teacher.iloc[0]
+
+            st.write("Name:", teacher["name"])
+            st.write("Email:", teacher["email"])
+            st.write("Phone:", teacher["phone"])
+            st.write("Subject Handling:", teacher["subject"])
+
+       
 
 
     # ---------------- ADD STUDENT ----------------
@@ -149,8 +161,17 @@ def dashboard():
         if students.empty:
             st.warning("No student records")
             return
+        
+        def highlight_low_marks(row):
+            if row["marks"] < 40:
+                return ['background-color: #ffcccc'] * len(row)
+            return [''] * len(row)
 
-        st.dataframe(students)
+        styled_df = students.style.apply(highlight_low_marks, axis=1)
+
+        st.dataframe(styled_df)
+
+        
 
         st.write("### Marks Distribution")
 
